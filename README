@@ -1,18 +1,28 @@
 # Micmac Manual
 
-###### \[in package MICMAC\]
-## MICMAC ASDF System
+###### [in package MICMAC]
 
-- Version: 0.0.2
-- Description: Micmac is mainly a library of graph search algorithms
-  such as alpha-beta, UCT and beam search, but it also has some MCMC
-  and other slightly unrelated stuff.
-- Licence: MIT, see COPYING.
-- Author: Gábor Melis <mega@retes.hu>
-- Mailto: [mega@retes.hu](mailto:mega@retes.hu)
-- Homepage: [http://melisgl.github.io/mgl-gpr](http://melisgl.github.io/mgl-gpr)
-- Bug tracker: [https://github.com/melisgl/mgl-gpr/issues](https://github.com/melisgl/mgl-gpr/issues)
-- Source control: [GIT](https://github.com/melisgl/mgl-gpr.git)
+- [system] "micmac"
+
+    - Version: 0.0.2
+
+    - Description: Micmac is mainly a library of graph search algorithms
+    such as alpha-beta, UCT and beam search, but it also has some MCMC
+    and other slightly unrelated stuff.
+
+    - Licence: MIT, see COPYING.
+
+    - Author: Gábor Melis <mega@retes.hu>
+
+    - Mailto: [mega@retes.hu](mailto:mega@retes.hu)
+
+    - Homepage: <http://melisgl.github.io/mgl-gpr>
+
+    - Bug tracker: <https://github.com/melisgl/mgl-gpr/issues>
+
+    - Source control: [GIT](https://github.com/melisgl/mgl-gpr.git)
+
+    - Depends on: alexandria, mgl-pax
 
 ## Introduction
 
@@ -24,10 +34,9 @@ search](http://en.wikipedia.org/wiki/Graph_traversal) algorithms.
 
 ### Links
 
-Here is the [official
-repository](https://github.com/melisgl/micmac) and the [HTML
-documentation](http://melisgl.github.io/mgl-pax-world/micmac-manual.html)
-for the latest version.
+The official repository is <https://github.com/melisgl/micmac>, and
+this document is available in various formats on
+<https://fixnum.com> for the latest version.
 
 ## Graph Search
 
@@ -38,40 +47,41 @@ for the latest version.
     between depths). Return the score of the game STATE from the point
     of view of the player to move at DEPTH and as the second value the
     list of actions of the principal variant.
-    
+
     CALL-WITH-ACTION is a function of (STATE DEPTH ACTION FN). It
     carries out ACTION (returned by LIST-ACTIONS or NIL) to get the
     state corresponding to DEPTH and calls FN with that state. It may
     destructively modify STATE provided it undoes the damage after FN
-    returns. CALL-WITH-ACTION is called with NIL as ACTION for the root
-    of the tree, in this case STATE need not be changed. FN returns the
-    same kinds of values as ALPHA-BETA. They may be useful for logging.
-    
+    returns. CALL-WITH-ACTION is called with NIL as ACTION for the
+    root of the tree, in this case STATE need not be changed. FN
+    returns the same kinds of values as ALPHA-BETA. They may be useful
+    for logging.
+
     MAYBE-EVALUATE-STATE is a function of (STATE DEPTH). If STATE at
     DEPTH is a terminal node then it returns the score from the point of
     view of the player to move and as the second value a list of actions
     that lead from STATE to the position that was evaluated. The list of
     actions is typically empty. If we are not at a terminal node then
     MAYBE-EVALUATE-STATE returns NIL.
-    
+
     LIST-ACTIONS is a function of (STATE DEPTH) and returns a non-empty
     list of legal candidate moves for non-terminal nodes. Actions are
     tried in the order LIST-ACTIONS returns them: stronger moves
-    
+
     CALL-WITH-ACTION, MAYBE-EVALUATE-STATE and LIST-ACTIONS are
     mandatory.
-    
-    RECORD-BEST, if non-NIL, is a function of (DEPTH SCORE ACTIONS). It
-    is called when at DEPTH a new best action is found. ACTIONS is a
-    list of all the actions in the principle variant corresonding to the
-    newly found best score. RECORD-BEST is useful for graceful
+
+    RECORD-BEST, if non-NIL, is a function of (DEPTH SCORE ACTIONS).
+    It is called when at DEPTH a new best action is found. ACTIONS is
+    a list of all the actions in the principle variant corresonding to
+    the newly found best score. RECORD-BEST is useful for graceful
     degradation in case of timeout.
-    
+
     ALPHA and BETA are typically NIL (equivalent to -infinity,
     +infinity) but any real number is allowed if the range of scores can
     be boxed.
-    
-    See `test/test-alpha-beta.lisp` for an example.
+
+    See test/test-alpha-beta.lisp for an example.
 
 - [function] BEAM-SEARCH START-NODES &KEY MAX-DEPTH (N-SOLUTIONS 1) (BEAM-WIDTH (LENGTH START-NODES)) EXPAND-NODE-FN EXPAND-BEAM-FN SCORE-FN UPPER-BOUND-FN SOLUTIONP-FN (FINISHEDP-FN SOLUTIONP-FN)
 
@@ -82,9 +92,9 @@ for the latest version.
     best N-SOLUTIONS (at most) complete solutions. Discard nodes known
     to be unable to get into the best N-SOLUTIONS (due to
     UPPER-BOUND-FN). Finally, return the solutions and the active
-    nodes (the *beam*) as adjustable arrays sorted by score in
+    nodes (the beam) as adjustable arrays sorted by score in
     descending order.
-    
+
     START-NODES (a sequence of elements of arbitrary type). SCORE-FN,
     UPPER-BOUND-FN, SOLUTIONP-FN, FINISHEDP-FN are all functions of one
     argument: the node. SOLUTIONP-FN checks whether a node represents a
@@ -94,15 +104,15 @@ for the latest version.
     returns a real number that equal or greater than the score of all
     solutions reachable from that node. FINISHEDP-FN returns true iff
     there is nowhere to go from the node.
-    
+
     EXPAND-NODE-FN is also a function of a single node argument. It
     returns a sequence of nodes to 'one step away' from its argument
     node. EXPAND-BEAM-FN is similar, but it takes a vector of nodes and
     returns all nodes one step away from any of them. It's enough
     provide either EXPAND-NODE-FN or EXPAND-BEAM-FN. The purpose of
     EXPAND-BEAM-FN. is to allow more efficient, batch-like operations.
-    
-    See `test/test-beam-search.lisp` for an example.
+
+    See test/test-beam-search.lisp for an example.
 
 - [function] PARALLEL-BEAM-SEARCH START-NODE-SEQS &KEY MAX-DEPTH (N-SOLUTIONS 1) BEAM-WIDTH EXPAND-NODE-FN EXPAND-BEAMS-FN SCORE-FN UPPER-BOUND-FN SOLUTIONP-FN (FINISHEDP-FN SOLUTIONP-FN)
 
@@ -110,34 +120,35 @@ for the latest version.
     instances of the same search problem starting from different sets of
     nodes. The sole purpose of PARALLEL-BEAM-SEARCH is to amortize the
     cost EXPAND-BEAM-FN if possible.
-    
+
     EXPAND-BEAMS-FN is called with sequence of beams (i.e. it's a
     sequence of sequence of nodes) and it must return another sequence
     of sequences of nodes. Each element of the returned sequence is the
     reachable nodes of the nodes in the corresponding element of its
     argument sequence.
-    
+
     PARALLEL-BEAM-SEARCH returns a sequence of solutions sequences, and
     a sequence of active node sequences.
-    
-    See `test/test-beam-search.lisp` for an example.
+
+    See test/test-beam-search.lisp for an example.
 
 ### UCT
 
-###### \[in package MICMAC.UCT\]
+###### [in package MICMAC.UCT]
+
 UCT Monte Carlo tree search. This is what makes current Go programs
 tick. And Hex programs as well, for that matter. This is a cleanup
 and generalization of code originally created in course of the
 Google AI Challenge 2010.
 
 For now, the documentation is just a reference. See
-`test/test-uct.lisp` for an example.
+test/test-uct.lisp for an example.
 
 - [class] UCT-NODE
 
     A node in the UCT tree. Roughly translates to a
     state in the search space. Note that the state itself is not stored
-    explicity, but it can be recovered by \`replaying' the actions from
+    explicity, but it can be recovered by `replaying' the actions from
     the starting state or by customizing MAKE-UCT-NODE.
 
 - [reader] DEPTH UCT-NODE (:DEPTH = 0)
@@ -230,7 +241,7 @@ For now, the documentation is just a reference. See
 
     Play a random game from NODE with STATE and return
     the outcome that's fed into UPDATE-UCT-STATISTICS. The way the
-    random game is played is referred to as \`default policy' and that's
+    random game is played is referred to as `default policy' and that's
     what makes or breaks UCT search. This function must be
     customized.
 
@@ -245,13 +256,14 @@ For now, the documentation is just a reference. See
 
 ## Metropolis Hastings
 
-###### \[in package MICMAC.METROPOLIS-HASTINGS with nicknames MICMAC.MH\]
+###### [in package MICMAC.METROPOLIS-HASTINGS with nicknames MICMAC.MH]
+
 Generic interface for the Metropolis-Hastings algorithm, also
 Metropolis Coupled MCMC.
 
 References:
 
-- http://en.wikipedia.org/wiki/Metropolis–Hastings\_algorithm
+- http://en.wikipedia.org/wiki/Metropolis–Hastings_algorithm
 
 - Markov Chain Monte Carlo and Gibbs Sampling
   Lecture Notes for EEB 581, version 26 April 2004 c B. Walsh 2004
@@ -260,7 +272,7 @@ References:
 - Geyer, C.J. (1991) Markov chain Monte Carlo maximum likelihood
 
 For now, the documentation is just a reference. See
-`test/test-metropolis-hastings.lisp` for an example.
+test/test-metropolis-hastings.lisp for an example.
 
 - [class] MC-CHAIN
 
@@ -385,7 +397,8 @@ For now, the documentation is just a reference. See
 
 ## Game Theory
 
-###### \[in package MICMAC.GAME-THEORY\]
+###### [in package MICMAC.GAME-THEORY]
+
 - [function] FIND-NASH-EQUILIBRIUM PAYOFF &KEY (N-ITERATIONS 100)
 
     Find a Nash equilibrium of a zero-sum game represented by PAYOFF

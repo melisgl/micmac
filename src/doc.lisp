@@ -14,6 +14,7 @@
 
 #+nil
 (progn
-  (update-asdf-system-readmes @micmac-manual :micmac)
+  (update-asdf-system-readmes @micmac-manual :micmac
+                              :formats '(:plain :markdown))
   (update-asdf-system-html-docs @micmac-manual :micmac
                                 :pages (pax-pages)))
